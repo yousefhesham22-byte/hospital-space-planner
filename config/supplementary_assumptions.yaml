@@ -1,0 +1,66 @@
+# =====================================================================
+# supplementary_assumptions.yaml
+# Planning numbers that the calculation needs but standards.yaml does NOT define.
+# standards.yaml is used exactly as supplied and is never modified; these values
+# are merged into `planning_assumptions` at load time.
+#
+# Every value here is a PLANNING ASSUMPTION (edit this file to change it).
+# None of them is an Egyptian-code value. Where the number comes from a note
+# in the code, the note says so.
+# =====================================================================
+
+planning_assumptions:
+
+  # --- room areas the code mentions but does not size -------------------------
+  nurse_station_area:             {value: 12.0, unit: m2, verified: false, notes: "per nurse station (nursing unit, ICU, NICU, ER, L&D)"}
+  isolation_anteroom_area:        {value: 4.0,  unit: m2, verified: false, notes: "ante-room added to an isolation room (code requires the ante-room, not its area)"}
+  er_bay_area:                    {value: 10.0, unit: m2, verified: false, notes: "ER treatment bay / cubicle"}
+  ld_recovery_area_per_bed:       {value: 8.0,  unit: m2, verified: false, notes: "L&D recovery bed; set equal to the code PACU bed area"}
+  scrub_area_per_sink_pair:       {value: 6.0,  unit: m2, verified: false, notes: "code note P1 p.78: 'about 6 m2 per pair'"}
+  plaster_annex_area:             {value: 6.0,  unit: m2, verified: false, notes: "code note P1 p.63: '+ 6 m2 annex with plaster sink'"}
+  morgue_area_per_drawer:         {value: 2.5,  unit: m2, verified: false, notes: "drawer 0.55 x 2.00 m (code note) + pull-out & access space"}
+
+  # --- counts the code leaves to the functional program ----------------------
+  holding_places_per_or:          {value: 1,    unit: places/OR, verified: false}
+  induction_rooms_per_or:         {value: 1,    unit: rooms/OR,  verified: false}
+  opd_dental_rooms_per_100_beds:  {value: 2,    verified: false, notes: "min 1 (dentistry is a required specialty, P1 p.23)"}
+  cath_rooms:                     {value: 1,    unit: rooms, verified: false}
+  burns_beds_share_of_general:    {value: 0.05, unit: ratio, verified: false, notes: "share of general in-patient beds in the burns unit (if enabled)"}
+  include_c_section_room:         {value: true, verified: false, notes: "if false the OR must be within 3 min / 180 m of L&D (P1 p.94)"}
+
+  # --- vertical circulation sizing ---------------------------------------------
+  lift_shaft_allowance:           {value: 0.6,  unit: m, verified: false, notes: "added to cabin width and depth to get the shaft size"}
+  visitor_lift_lobby_depth:       {value: 2.5,  unit: m, verified: false, notes: "code extras P2 2/4/3: lobby >= 2.5 m between facing lifts"}
+  visitor_lifts_per_100_beds:     {value: 1.0,  verified: false, notes: "min 1 visitor lift when lifts are needed"}
+  bed_lifts_per_100_beds_over_350: {value: 1.0, verified: false, notes: "planning default when the code requires a traffic study (> 350 in-patients above entrance)"}
+  riser_shaft_area_per_core:      {value: 6.0,  unit: m2, verified: false, notes: "MEP risers / shafts in each core"}
+  floor_to_floor_basement:        {value: 4.0,  unit: m, verified: false}
+
+  # --- site & plate form --------------------------------------------------------
+  landscape_share_of_site:        {value: 0.15, unit: ratio, verified: false, notes: "green / landscape share of the land, check local planning rules"}
+  light_court_width:              {value: 12.0, unit: m, verified: false, notes: "open court between parallel wings so every ward wing keeps daylight; the site is assumed square (side = √land)"}
+  link_corridor_width:            {value: 2.4,  unit: m, verified: false, notes: "bridge corridor that crosses each light court at the lift core, linking the wings (drawn, inside the building circulation allowance)"}
+  site_front_setback:             {value: 6.0,  unit: m, verified: false, notes: "minimum distance from the street boundary to the building on the site plan; check the local building permit"}
+  site_internal_road_width:       {value: 6.0,  unit: m, verified: false, notes: "access road around the building for ambulances, fire and service vehicles"}
+  service_yard_area:              {value: 300.0, unit: m2, verified: false, notes: "back-of-house yard (deliveries, waste) on the site plan"}
+
+  # --- departments that may be placed below ground -----------------------------
+  # Patient-facing departments stay above ground (daylight in patient rooms is
+  # required by the code); only back-of-house departments may go to the basement.
+  basement_allowed_departments:
+    value: [kitchen, laundry, stores, maintenance, morgue, mep_plant, staff_facilities, cssd]
+    verified: false
+    notes: "back-of-house departments the user may place in the basement"
+
+  # --- travel time of the movement routes (stretcher speed, lift wait) ----------
+  stretcher_speed:                {value: 1.0,  unit: m/s, verified: false}
+  lift_wait_time:                 {value: 30.0, unit: s, verified: false}
+  lift_time_per_floor:            {value: 5.0,  unit: s, verified: false}
+
+  # --- validation limits (from the build prompt) --------------------------------
+  validation_limits:
+    patients_min:                 {value: 10,   unit: patients/day, verified: false}
+    patients_max:                 {value: 3000, unit: patients/day, verified: false}
+    tall_building_floors:         {value: 12,   unit: floors, verified: false, notes: "warning above this"}
+    icu_min_beds_warning:         {value: 4,    unit: beds, verified: false, notes: "warning below this"}
+    footprint_search_step:        {value: 0.02, unit: ratio, verified: false, notes: "footprint is grown in steps of this share until the program fits"}

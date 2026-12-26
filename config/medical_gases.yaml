@@ -1,0 +1,154 @@
+# =====================================================================
+# medical_gases.yaml — medical gas pre-design
+#
+# Source of the outlets and the oxygen flows: "Medical planning(Final).pdf",
+# slides 4 – 7 (the reference the user supplied):
+#   slide 4  number of outlets = number of beds/rooms × outlets per bed/room,
+#            summed per gas (also: recovery bed = O2 1, Air 1, VAC 1)
+#   slide 5  oxygen flow: apply the equation of Table 13 to each unit
+#            separately (e.g. ICU 16 = 8 + 8) and add them ("best solution")
+#   slide 6  Table 13 "Oxygen: design and diversified flows" (HTM 02-01)
+#   slide 7  outlets per bed / room used in Egypt (circled = optional)
+#
+# Egyptian code values used (from standards.yaml, not repeated here):
+#   egyptian_code.medical_gases.oxygen_monthly_volume_formula  (P2 p.153, cl. 2/2/7/3)
+#   egyptian_code.medical_gases.lox_tank_setbacks              (P2 p.153, cl. 1/2/7/3)
+#
+# The slides give no flows for air, vacuum and AGSS and no plant sizes: those
+# blocks below are PLANNING DEFAULTS (verified: false) to be confirmed.
+# =====================================================================
+
+meta:
+  basis: "Outlets: reference slide 7 (+ slide 4). O2 flows: Table 13 (slide 6), per unit and summed (slide 5)."
+  source: "Medical planning(Final).pdf, slides 4-7"
+
+gases:
+  O2:   {name: "Oxygen",                     short: "O₂",   colour: "#2e7d32"}
+  MA4:  {name: "Medical air 4 bar",          short: "Air",  colour: "#424242"}
+  SA7:  {name: "Surgical air 7 bar",         short: "Air (S)", colour: "#6d4c41"}
+  VAC:  {name: "Medical vacuum",             short: "VAC",  colour: "#f9a825"}
+  AGSS: {name: "Anaesthetic gas scavenging", short: "AGSS", colour: "#ad1457"}
+
+# ---------------------------------------------------------------------
+# Outlets per bed / room (slide 7). `optional` = circled on the slide;
+# used only when "optional outlets" is ticked in the sidebar.
+# ---------------------------------------------------------------------
+reference_outlets:
+  source: "slide 7 (reference used in Egypt); Recovery from slide 4"
+  verified: true
+  categories:
+    ER:        {label: "ER",         O2: 1, MA4: 1, VAC: 1}
+    ICU:       {label: "ICU",        O2: 2, MA4: 1, VAC: 1}
+    CCU:       {label: "CCU",        O2: 2, MA4: 1, VAC: 1}
+    OR:        {label: "OR",         O2: 2, MA4: 2, SA7: 1, VAC: 2, AGSS: 1}
+    ENDO:      {label: "Endoscopy",  O2: 1, MA4: 1, VAC: 1, optional: {AGSS: 1}}
+    OPD:       {label: "OPD",        O2: 1, VAC: 1}
+    CATHLAB:   {label: "Cath lab",   O2: 1, MA4: 1, VAC: 1, optional: {AGSS: 1}}
+    RAD:       {label: "Radiology",  O2: 1, MA4: 1, VAC: 1, optional: {AGSS: 1}}
+    INPATIENT: {label: "In-patient", O2: 1, VAC: 1, optional: {MA4: 1}}
+    DIALYSIS:  {label: "Dialysis",   O2: 1, VAC: 1, optional: {MA4: 1}}
+    RECOVERY:  {label: "Recovery (slide 4)", O2: 1, MA4: 1, VAC: 1}
+
+# ---------------------------------------------------------------------
+# Which rooms of the room schedule get outlets (first match wins).
+#   match      regular expression on the room name (case-insensitive)
+#   category   row of reference_outlets
+#   positions  bed / trolley spaces in one room (default 1);
+#              per_bed: true takes the number in "N-bed room"
+#   flow       oxygen flow group (o2_flow below)
+#   departments / dept_prefix  limit the rule to some departments
+# Rooms without a rule have no outlets.
+# ---------------------------------------------------------------------
+rooms:
+  - {match: "c-section",                         category: OR,        flow: maternity_theatre}
+  - {match: "operating room",                    category: OR,        flow: theatre}
+  - {match: "pacu",                              category: RECOVERY,  flow: theatre_recovery}
+  - {match: "recovery ward bed",                 category: RECOVERY,  flow: maternity_recovery}
+  - {match: "icu bed|icu isolation room",        category: ICU,       flow: critical}
+  - {match: "nicu cot|nicu isolation",           category: ICU,       flow: scbu}
+  - {match: "neonatal resuscitation",            category: INPATIENT, flow: ldrp_baby}
+  - {match: "delivery room",                     category: INPATIENT, flow: ldrp_mother}
+  - {match: "resuscitation room",                category: ER,        flow: ae_resus, positions: 2}
+  - {match: "minor procedure",                   category: ER,        flow: ae_major}
+  - {match: "treatment bay|observation bed",     category: ER,        flow: ae_cubicle}
+  - {match: "^isolation room",                   category: ER,        flow: ae_cubicle, departments: [emergency]}
+  - {match: "cath lab",                          category: CATHLAB,   flow: radiological}
+  - {match: "^x-ray room|^ct room|ultrasound room", category: RAD,    flow: radiological}
+  - {match: "dental clinic",                     category: OPD,       flow: dental}
+  - {match: "^examination room|^treatment room|^plaster room", category: OPD, flow: outpatient,
+     departments: [outpatients, labour_delivery]}
+  - {match: "(\\d+)-bed room",                   category: INPATIENT, flow: maternity_ward, per_bed: true, dept_prefix: ward_maternity}
+  - {match: "single room|isolation room|examination / treatment room", category: INPATIENT, flow: maternity_ward,
+     dept_prefix: ward_maternity}
+  - {match: "(\\d+)-bed room",                   category: INPATIENT, flow: ward, per_bed: true, dept_prefix: ward_}
+  - {match: "single room|isolation room|examination / treatment room|burns dressing", category: INPATIENT,
+     flow: ward, dept_prefix: ward_}
+
+# ---------------------------------------------------------------------
+# Oxygen diversified flow, Table 13 (slide 6):  Q = first + (n − 1) × each
+# n = beds / trolley spaces / rooms of the group in ONE unit (slide 5:
+# each unit separately, then add the units).
+# ---------------------------------------------------------------------
+o2_flow:
+  ward:               {label: "In-patient ward unit",            formula: "Qw = 10 + (n−1)·6/4",      first: 10,  each: 1.5}
+  maternity_ward:     {label: "Maternity in-patient wards",      formula: "Q = 10 + (n−1)·6/6",       first: 10,  each: 1.0}
+  ae_resus:           {label: "A&E resuscitation (per trolley)", formula: "Q = 100 + (n−1)·6/4",      first: 100, each: 1.5}
+  ae_major:           {label: "A&E major treatment / plaster",   formula: "Q = 10 + (n−1)·6/4",       first: 10,  each: 1.5}
+  ae_cubicle:         {label: "A&E treatment room / cubicle",    formula: "Q = 10 + (n−1)·6/10",      first: 10,  each: 0.6}
+  theatre:            {label: "Operating rooms",                 formula: "Q = 100 + (nT−1)·10",      first: 100, each: 10}
+  theatre_recovery:   {label: "Post-anaesthesia recovery",       formula: "Q = 10 + (n−1)·6",         first: 10,  each: 6}
+  ldrp_mother:        {label: "Maternity LDRP — mother",         formula: "Q = 10 + (n−1)·6/4",       first: 10,  each: 1.5}
+  ldrp_baby:          {label: "Maternity LDRP — baby",           formula: "Q = 10 + (n−1)·3/2",       first: 10,  each: 1.5}
+  maternity_theatre:  {label: "Maternity operating suite",       formula: "Q = 100 + (nS−1)·6",       first: 100, each: 6}
+  maternity_recovery: {label: "Maternity post-anaesthesia recovery", formula: "Q = 10 + (n−1)·3/4",   first: 10,  each: 0.75}
+  scbu:               {label: "Special care baby unit",          formula: "Q = 10 + (n−1)·6",         first: 10,  each: 6}
+  radiological:       {label: "Radiological rooms",              formula: "Q = 10 + (n−1)·6/3",       first: 10,  each: 2}
+  # ICU: slide 5 works it as Q = 10 + (nB − 1)·6 per unit (16 = 8 + 8 → 52 + 52 = 104);
+  # Table 13 "critical care areas" adds × 3/4 (each 4.5). The slide is followed.
+  critical:           {label: "ICU (critical care)",             formula: "Q = 10 + (nB−1)·6",        first: 10,  each: 6}
+  outpatient:         {label: "Out-patient treatment rooms",     formula: "Q = 10 + (n−1)·6/4",       first: 10,  each: 1.5}
+  dental:             {label: "Oral surgery consulting room",    formula: "Q = 10 + (n−1)·6/2",       first: 10,  each: 3}
+
+# ---------------------------------------------------------------------
+# NOT in the slides — planning defaults (verified: false)
+# ---------------------------------------------------------------------
+# Department -> area type for the air / vacuum / AGSS flows.
+area_types:
+  theatre:  [operating_theatres, labour_delivery, cath_lab]
+  critical: [icu, nicu]
+  ward:     [ward]            # every nursing unit (general, maternity, paediatric, burns)
+  general:  [emergency, radiology, outpatients]
+
+# Air / vacuum / AGSS flow of one department on one floor:
+#   Q = q_first + (n − 1) × q_each × diversity     (L/min, n = outlets)
+design_flow:
+  verified: false
+  ward:     {MA4: [20, 20, 0.25], VAC: [40, 40, 0.25]}
+  general:  {MA4: [20, 20, 0.25], VAC: [40, 40, 0.25], AGSS: [80, 80, 1.0]}
+  critical: {MA4: [80, 80, 0.75], VAC: [40, 40, 0.5]}
+  theatre:  {MA4: [40, 40, 0.5],  SA7: [350, 350, 0.25], VAC: [80, 80, 0.5], AGSS: [80, 80, 1.0]}
+
+plant:
+  verified: false
+  units:                      # number of machines and the share of the design flow each one covers
+    MA4:  {units: 3, each_share: 0.5, name: "medical air compressors (duty / assist / standby)"}
+    SA7:  {units: 2, each_share: 1.0, name: "surgical air compressors (duty / standby)"}
+    VAC:  {units: 3, each_share: 0.5, name: "vacuum pumps (duty / assist / standby)"}
+    AGSS: {units: 2, each_share: 1.0, name: "AGSS extract fans (duty / standby)"}
+  o2_storage_days: 14         # days of liquid-oxygen storage at the high monthly use
+  lox_litres_per_m3_gas: 1.161   # litres of liquid oxygen per m³ of gas (1 L liquid ≈ 0.861 m³ gas)
+  lox_tank_sizes_l: [1000, 3000, 6000, 10000, 15000, 20000, 30000, 50000]
+  lox_compound_size_m: 6.0    # square fenced compound for tank + vaporisers, side length
+  cylinder_gas_m3: 10.0       # one oxygen cylinder (≈ 50 L water capacity at 200 bar)
+  cylinder_floor_area_m2: 0.3 # stored cylinder incl. access, for the cylinder (reserve) room
+  cylinder_room_extra_m2: 6.0 # manifold and access space in the cylinder room
+  master_alarms: 2            # plant room + continuously staffed point (e.g. ER nurse station)
+  own_valve_rooms: "operating room|c-section"   # rooms with their own area valve service unit
+  anaesthesia_rooms: "operating room|c-section|induction|delivery room"   # anaesthesia points for the code O₂ formula
+
+notes:
+  - "Outlets per bed / room follow the reference of slide 7; recovery beds follow slide 4. Circled (optional) outlets are added only when 'optional outlets' is ticked."
+  - "Oxygen flows follow Table 13 (slide 6), worked per unit and added (slide 5). ICU is split into its units (e.g. 16 = 8 + 8)."
+  - "Anaesthetic / induction rooms: Table 13 says 'no addition made' and slide 7 gives no outlets, so none are counted."
+  - "The slides give no flows for air, vacuum and AGSS and no plant sizes: those are planning defaults to be confirmed."
+  - "Dental clinics need dental air and dental vacuum (separate systems) — not included."

@@ -1,0 +1,104 @@
+# =====================================================================
+# flows.yaml — movement routes drawn on the 2D plans and the section
+#
+# Each route is a list of stops. A stop is either
+#   entrance:<main | ambulance | service | morgue>   (ground-floor entrances)
+#   <department key>                                  e.g. emergency, radiology
+#   ward                                              the first general ward unit
+# Between stops the route follows the main corridors; when two stops are on
+# different floors it rides the lift named by `lift` (bed / visitor / service).
+# These are functional-planning relationships (not Egyptian-code values).
+# Stops of departments that are switched off are skipped.
+# =====================================================================
+
+flows:
+  - key: emergency
+    name: Emergency patient
+    color: "#d62728"
+    lift: bed
+    description: Ambulance arrival → emergency → imaging → theatre → intensive care
+    stops: [entrance:ambulance, emergency, radiology, operating_theatres, icu]
+
+  - key: outpatient
+    name: Outpatients
+    color: "#1f77b4"
+    lift: visitor
+    description: Main entrance → lobby → clinics → pharmacy
+    stops: [entrance:main, lobby_public, outpatients, pharmacy]
+
+  - key: visitor
+    name: Visitors to wards
+    color: "#17becf"
+    lift: visitor
+    description: Main entrance → lobby → visitor lift → ward
+    stops: [entrance:main, lobby_public, ward]
+
+  - key: inpatient
+    name: In-patient to theatre
+    color: "#9467bd"
+    lift: bed
+    description: Ward → bed lift → theatre → intensive care
+    stops: [ward, operating_theatres, icu]
+
+  - key: obstetric
+    name: Obstetric emergency
+    color: "#e377c2"
+    lift: bed
+    description: Labour & delivery → theatre (emergency C-section)
+    stops: [labour_delivery, operating_theatres]
+
+  - key: sterile
+    name: Sterile supply
+    color: "#2ca02c"
+    lift: service
+    description: CSSD → theatres (clean) — dirty instruments return the same way in closed carts
+    stops: [cssd, operating_theatres]
+
+  - key: food
+    name: Food
+    color: "#ff7f0e"
+    lift: service
+    description: Kitchen → service lift → ward pantry
+    stops: [kitchen, ward]
+
+  - key: linen_waste
+    name: Linen & waste
+    color: "#8c564b"
+    lift: service
+    description: Ward → service (dirty) lift → laundry → service exit
+    stops: [ward, laundry, entrance:service]
+
+  - key: morgue
+    name: Deceased
+    color: "#7f7f7f"
+    lift: service
+    description: Ward → service lift → morgue → discreet exit
+    stops: [ward, morgue, entrance:morgue]
+
+  - key: supplies
+    name: Supplies
+    color: "#bcbd22"
+    lift: service
+    description: Service entrance → stores
+    stops: [entrance:service, stores]
+
+  - key: staff
+    name: Staff
+    color: "#393b79"
+    lift: visitor
+    description: Staff entrance → staff facilities (lockers, rest)
+    stops: [entrance:service, staff_facilities]
+
+# Travel between departments reported on the Data tab. `limit_from` names an
+# Egyptian-code value that sets a limit for the pair.
+distances:
+  - [emergency, radiology]
+  - [emergency, operating_theatres]
+  - [emergency, icu]
+  - [operating_theatres, icu]
+  - [operating_theatres, cssd]
+  - [labour_delivery, operating_theatres, {limit_from: egyptian_code.labour_delivery.max_travel_to_or}]
+  - [labour_delivery, nicu]
+  - [laboratory, emergency]
+  - [kitchen, ward]
+  - [pharmacy, ward]

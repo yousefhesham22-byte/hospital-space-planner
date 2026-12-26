@@ -1,0 +1,285 @@
+# =====================================================================
+# standards.yaml — Hospital Space Planning Tool
+# Every planning number used by the program lives here.
+#
+# Three kinds of values:
+#   1) egyptian_code       -> extracted from the Egyptian Design Standards for
+#                             Hospitals & Health Facilities (HBRC), verified: true
+#   2) planning_assumptions-> NOT given in the Egyptian code (the code says these
+#                             depend on the functional program). Editable defaults,
+#                             verified: false
+#   3) cost                -> editable cost rates, verified: false
+#
+# Source documents (as supplied by the user):
+#   P1 = first_part.pdf  : المعايير التصميمية للمستشفيات والمنشآت الصحية – الجزء الأول
+#                          (code 360 – 603/1, issue 2010, print 2015),
+#                          Ministerial decree 222/2010 — new general/central/private hospitals
+#   P2 = 2nd_part.pdf    : الجزء الثاني — specialised hospitals, safe environment,
+#                          engineering networks & service spaces
+#   P3 = 3rd_part.pdf    : الجزء الثالث (Dec 2014) — RELAXED minimums for
+#                          upgrading EXISTING hospitals only
+#
+# "pdf_page" = page number in the supplied PDF file (not the printed page number),
+# so a reviewer can open the file and check it directly.
+# =====================================================================
+
+meta:
+  code_name_ar: "المعايير التصميمية للمستشفيات والمنشآت الصحية"
+  code_name_en: "Egyptian Design Standards for Hospitals and Health Facilities (HBRC)"
+  issuer: "Housing & Building National Research Center (HBRC), Ministry of Housing"
+  legal_basis: "Ministerial decree 222/2010 (Part 1); Building Law 119/2008 also applies"
+  general_hospital_specialties: [internal_medicine, surgery, obstetrics_gynaecology, paediatrics, dentistry]
+  general_hospital_specialties_source: {doc: P1, pdf_page: 23, clause: "الاعتبارات التصميمية الخاصة"}
+  note: >
+    The code gives MINIMUM room areas/dimensions and unit-size limits. It does NOT give
+    hospital-level ratios (m2 per bed, ORs per bed, etc.); those are set by the functional
+    program approved by the Ministry of Health (P1 pdf p.19, annex 2). They are therefore
+    kept in planning_assumptions and must be shown to the user as assumptions.
+
+# ---------------------------------------------------------------------
+# 1) EGYPTIAN CODE VALUES (new hospitals: Parts 1 & 2)
+# ---------------------------------------------------------------------
+egyptian_code:
+
+  nursing_unit:
+    max_beds_per_unit:            {value: 30,   unit: beds, doc: P1, pdf_page: 31, clause: "4/1/1/1", verified: true}
+    bed_space_dimensions:         {value: [1.00, 2.25], unit: m, doc: P1, pdf_page: 32, clause: "1/2/1/1", verified: true}
+    single_room_min_area:         {value: 12.0, unit: m2, doc: P1, pdf_page: 32, clause: "1/2/1/1", verified: true, notes: "excluding bathroom and entry lobby"}
+    room_min_width:               {value: 3.30, unit: m,  doc: P1, pdf_page: 32, clause: "1/2/1/1", verified: true}
+    clearance_around_bed_single:  {value: 1.00, unit: m,  doc: P1, pdf_page: 32, clause: "1/2/1/1", verified: true}
+    max_beds_per_ward_room:       {value: 4,    unit: beds, doc: P1, pdf_page: 32, clause: "1/2/1/1", verified: true}
+    shared_room_area_per_bed:     {value: 9.0,  unit: m2, doc: P1, pdf_page: 32, clause: "1/2/1/1", verified: true}
+    clearance_bed_foot_shared:    {value: 1.20, unit: m,  doc: P1, pdf_page: 32, clause: "1/2/1/1", verified: true}
+    bed_centre_spacing_shared:    {value: 2.40, unit: m,  doc: P1, pdf_page: 32, clause: "1/2/1/1", verified: true}
+    wc_min_area:                  {value: 4.0,  unit: m2, doc: P1, pdf_page: 32, clause: "1/2/1/1", verified: true}
+    bathroom_min_area:            {value: 5.0,  unit: m2, doc: P1, pdf_page: 32, clause: "1/2/1/1", verified: true, notes: "every room has its own bathroom"}
+    accessible_rooms_per_unit:    {value: 1,    unit: "room of each type", doc: P1, pdf_page: 32, clause: "1/2/1/1", verified: true}
+    isolation_rooms_per_unit_min: {value: 1,    unit: rooms, doc: P1, pdf_page: 33, clause: "2/2/1/1", verified: true, notes: "single rooms with ante-room"}
+    exam_treatment_room_min_area: {value: 12.0, unit: m2, doc: P1, pdf_page: 35, clause: "4/2/1/1", verified: true}
+    support_spaces_min_per_bed:   {value: 1.0,  unit: m2/bed per floor, doc: P1, pdf_page: 36, clause: "4/3/1/1", verified: true, notes: "pantry, clean/dirty utility, linen, equipment, cleaner, general store"}
+
+  icu:
+    max_beds_per_unit:            {value: 12,   unit: beds, doc: P1, pdf_page: 48, clause: "1/3/1", verified: true, notes: "including one isolation room"}
+    area_per_bed:                 {value: 18.0, unit: m2, doc: P1, pdf_page: 49, clause: "1/2/3/1", verified: true, notes: "single room or cubicle"}
+    clear_width_per_bed:          {value: 4.0,  unit: m,  doc: P1, pdf_page: 49, clause: "1/2/3/1", verified: true}
+    clearance_transfer_side_foot: {value: 1.50, unit: m,  doc: P1, pdf_page: 49, clause: "1/2/3/1", verified: true}
+    clearance_other_side:         {value: 1.20, unit: m,  doc: P1, pdf_page: 49, clause: "1/2/3/1", verified: true}
+    bed_spacing:                  {value: 2.40, unit: m,  doc: P1, pdf_page: 49, clause: "1/2/3/1", verified: true}
+    door_opening:                 {value: 1.20, unit: m,  doc: P1, pdf_page: 49, clause: "1/2/3/1", verified: true, notes: "clear 1.10 m"}
+    isolation_rooms_min:          {value: 1,    unit: rooms, doc: P1, pdf_page: 50, clause: "1/2/3/1", verified: true}
+    beds_per_nurse_station:       {value: 12,   unit: beds, doc: P1, pdf_page: 50, clause: "2/2/3/1", verified: true}
+
+  nicu:
+    area_per_cot:                 {value: 9.0,  unit: m2, doc: P1, pdf_page: 56, clause: "2/2/4/1", verified: true}
+    min_spacing_between_cots:     {value: 2.0,  unit: m,  doc: P1, pdf_page: 56, clause: "2/2/4/1", verified: true}
+    single_cot_room_min_area:     {value: 11.0, unit: m2, doc: P1, pdf_page: 56, clause: "2/2/4/1", verified: true}
+    cots_per_isolation_room:      {value: 10,   unit: cots, doc: P1, pdf_page: 56, clause: "2/2/4/1", verified: true}
+    cots_per_hand_basin:          {value: 4,    unit: cots, doc: P1, pdf_page: 56, clause: "2/2/4/1", verified: true}
+
+  burns_unit:
+    dressing_room_min_area:       {value: 18.0, unit: m2, doc: P1, pdf_page: 45, clause: "2/2/1 (burns)", verified: true, notes: "min side 3.5 m"}
+    burns_bathroom_min_area:      {value: 18.0, unit: m2, doc: P1, pdf_page: 45, clause: "2/2/1 (burns)", verified: true}
+
+  outpatient:
+    exam_room_net_area:           {value: 8.0,  unit: m2, doc: P1, pdf_page: 63, clause: "1/2/1/2", verified: true, notes: "net; excl. entry, storage, WC"}
+    treatment_room_net_area:      {value: 12.0, unit: m2, doc: P1, pdf_page: 63, clause: "2/2/1/2", verified: true, notes: "min side 3.0 m (surgery, ortho, gynae)"}
+    plaster_room_area:            {value: 12.0, unit: m2, doc: P1, pdf_page: 63, clause: "2/2/1/2", verified: true, notes: "+ 6 m2 annex with plaster sink"}
+    physio_eeg_room_area:         {value: 12.0, unit: m2, doc: P1, pdf_page: 63, clause: "2/2/1/2", verified: true}
+    dental_room_net_area:         {value: 14.0, unit: m2, doc: P1, pdf_page: 63, clause: "2/2/1/2", verified: true, notes: "min side 3.5 m"}
+
+  emergency:
+    corridor_min_width:           {value: 2.40, unit: m,  doc: P1, pdf_page: 69, clause: "1/2/2/2", verified: true}
+    door_clear_width:             {value: 1.40, unit: m,  doc: P1, pdf_page: 69, clause: "1/2/2/2", verified: true}
+    ambulance_canopy_required:    {value: true, doc: P1, pdf_page: 69, clause: "1/2/2/2", verified: true}
+    resus_room_min_beds:          {value: 2,    unit: beds, doc: P1, pdf_page: 70, clause: "5/2/2/2", verified: true}
+    resus_area_per_bed:           {value: 18.0, unit: m2, doc: P1, pdf_page: 70, clause: "5/2/2/2", verified: true, notes: "clear width 4 m per bed"}
+    isolation_rooms_min:          {value: 1,    unit: rooms, doc: P1, pdf_page: 70, clause: "3/2/2/2", verified: true}
+    minor_procedure_plaster_room: {value: [3.60, 4.50], unit: m, doc: P1, pdf_page: 70, clause: "7/2/2/2", verified: true}
+    observation_wards:            {value: [men, women, children], doc: P1, pdf_page: 70, clause: "6/2/2/2", verified: true, notes: "may be combined in small hospitals"}
+
+  operating_theatres:
+    general_or_net_area:          {value: 30.0, unit: m2, doc: P1, pdf_page: 77, clause: "1/2/3/2", verified: true, notes: "min side 5.0 m; clear height 2.70 m (3.0 preferred)"}
+    special_or_net_area:          {value: 50.0, unit: m2, doc: P1, pdf_page: 77, clause: "2/2/3/2", verified: true, notes: "ortho, open heart, neuro; min side 6.0 m"}
+    min_ors_general_hospital:     {value: 2,    unit: rooms, doc: P1, pdf_page: 77, clause: "2/2/3/2", verified: true, notes: "'preferred' (يفضل)"}
+    holding_area_per_patient:     {value: 8.0,  unit: m2, doc: P1, pdf_page: 77, clause: "3/2/3/2", verified: true}
+    induction_room_area:          {value: 15.0, unit: m2, doc: P1, pdf_page: 77, clause: "4/2/3/2", verified: true}
+    pacu_beds_per_or:             {value: 1.5,  unit: beds/OR, doc: P1, pdf_page: 77, clause: "5/2/3/2", verified: true, notes: "minimum 2 beds"}
+    pacu_min_beds:                {value: 2,    unit: beds, doc: P1, pdf_page: 77, clause: "5/2/3/2", verified: true}
+    pacu_area_per_bed:            {value: 8.0,  unit: m2, doc: P1, pdf_page: 78, clause: "5/2/3/2", verified: true}
+    scrub_sinks_per_or:           {value: 2,    unit: sinks, doc: P1, pdf_page: 78, clause: "6/2/3/2", verified: true, notes: "about 6 m2 per pair"}
+    corridor_min_width:           {value: 1.80, unit: m,  doc: P1, pdf_page: 77, clause: "OR circulation", verified: true, notes: "2.10 m at turning points"}
+
+  labour_delivery:
+    delivery_room_net_area:       {value: 25.0, unit: m2, doc: P1, pdf_page: 93, clause: "5/2 (delivery zone)", verified: true}
+    neonatal_resus_per_baby:      {value: 4.0,  unit: m2, doc: P1, pdf_page: 93, clause: "5/2", verified: true}
+    recovery_ward_min_beds:       {value: 3,    unit: beds, doc: P1, pdf_page: 93, clause: "5/2", verified: true}
+    c_section_room_area:          {value: 30.0, unit: m2, doc: P1, pdf_page: 94, clause: "5/2", verified: true, notes: "min side 5.0 m"}
+    max_travel_to_or:             {value: {minutes: 3, horizontal_m: 180}, doc: P1, pdf_page: 94, clause: "5/2", verified: true, notes: "when no C-section room inside L&D"}
+    exam_rooms_min:               {value: 1,    unit: rooms, doc: P1, pdf_page: 93, clause: "5/2", verified: true}
+    ultrasound_rooms_min:         {value: 1,    unit: rooms, doc: P1, pdf_page: 93, clause: "5/2", verified: true}
+
+  radiology:
+    xray_room:                    {value: 18.0, unit: m2, doc: P1, pdf_page: 98, clause: "2/2/6/2", verified: true, notes: "min side 4.0 m; clear height 2.70 m; lead to 2.0 m"}
+    fluoroscopy_room:             {value: 24.0, unit: m2, doc: P1, pdf_page: 99, clause: "2/2/6/2", verified: true}
+    ct_room:                      {value: 30.0, unit: m2, doc: P1, pdf_page: 99, clause: "2/2/6/2", verified: true}
+    ct_control_room:              {value: 6.0,  unit: m2, doc: P1, pdf_page: 99, clause: "2/2/6/2", verified: true}
+    mammography_room:             {value: 9.0,  unit: m2, doc: P1, pdf_page: 99, clause: "2/2/6/2", verified: true}
+    mri_room_incl_control:        {value: 50.0, unit: m2, doc: P1, pdf_page: 100, clause: "2/2/6/2", verified: true}
+    angiography_room:             {value: 40.0, unit: m2, doc: P1, pdf_page: 100, clause: "2/2/6/2", verified: true}
+    angiography_control:          {value: 6.0,  unit: m2, doc: P1, pdf_page: 100, clause: "2/2/6/2", verified: true}
+    ultrasound_room:              {value: 9.0,  unit: m2, doc: P1, pdf_page: 100, clause: "2/2/6/2", verified: true}
+    location:                     {value: "ground floor, direct link to ER and OPD", doc: P3, pdf_page: 27, clause: "6/2", verified: true}
+
+  cardiac_cath:
+    cath_room_net_area:           {value: 36.0, unit: m2, doc: P1, pdf_page: 131, clause: "1/2/11/2", verified: true, notes: "near cardiac ICU and OR"}
+
+  morgue:
+    preparation_room:             {value: 20.0, unit: m2, doc: P1, pdf_page: 144, clause: "morgue main components", verified: true}
+    min_body_drawers:             {value: 3,    unit: drawers, doc: P1, pdf_page: 144, clause: "morgue", verified: true, notes: "drawer approx 0.55 x 2.00 m"}
+    family_waiting:               {value: 20.0, unit: m2, doc: P1, pdf_page: 144, clause: "morgue", verified: true}
+
+  kitchen:
+    area_by_meals_per_day:        # P2 table 3-3 (guidance), incl. dry/cold stores, prep & wash
+      doc: P2
+      pdf_page: 158
+      clause: "2/5/7/3 — table 3-3"
+      verified: true
+      table: {50: 50, 100: 75, 200: 120, 400: 140, 600: 160, 800: 190, 1000: 210}   # meals/day : m2
+      notes: "interpolate linearly; meals/day = (patients + staff on duty) x meals"
+
+  circulation:
+    main_patient_corridor:        {value: 2.40, unit: m, doc: P1, pdf_page: 182, clause: "1/2/5", verified: true}
+    max_ramp_slope:               {value: "1:12", doc: P1, pdf_page: 182, clause: "1/2/5", verified: true, notes: "max run 9.0 m"}
+    corridor_junction_lobby:      {value: [3.0, 3.0], unit: m, doc: P1, pdf_page: 182, clause: "1/2/5", verified: true}
+    admin_corridor:               {value: 1.20, unit: m, doc: P1, pdf_page: 183, clause: "1/2/5 table", verified: true}
+    service_corridor:             {value: 1.80, unit: m, doc: P1, pdf_page: 183, clause: "1/2/5 table", verified: true, notes: "kitchen, laundry, stores"}
+
+  lifts:
+    bed_lift_cabin:               {value: [1.40, 2.40], unit: m, doc: P1, pdf_page: 184, clause: "1/2/2/5", verified: true}
+    bed_lift_lobby:               {value: [2.75, 3.40], unit: m, doc: P1, pdf_page: 184, clause: "1/2/2/5", verified: true}
+    visitor_lift_cabin_min:       {value: [1.30, 1.40], unit: m, doc: P1, pdf_page: 184, clause: "1/2/2/5", verified: true}
+    min_lift_types:               {value: 2, doc: P1, pdf_page: 184, clause: "1/2/2/5", verified: true}
+    lifts_2_storey_min:           {value: 1, doc: P1, pdf_page: 184, clause: "1/2/2/5", verified: true}
+    lifts_over_2_storeys_min:     {value: 2, doc: P1, pdf_page: 184, clause: "1/2/2/5", verified: true}
+    bed_lifts_rule:               # P2 clause 2/4/3 (guidance when no traffic study)
+      doc: P2
+      pdf_page: [146, 147]
+      clause: "2/4/3"
+      verified: true
+      rules:
+        - {condition: "in-patient rooms on floors other than main entrance floor", bed_lifts_min: 2}
+        - {condition: "beds 201-350", bed_lifts_min: 3}
+        - {condition: "more than 350 in-patients above entrance floor", bed_lifts_min: "traffic study required"}
+      extras: ["separate firefighters' lift in its own shaft", "max 4 lift doors on one side", "lobby >= 2.5 m between facing lifts", "add bed lifts if ORs on upper floors", "dedicated dirty/service lift preferred"]
+
+  stairs:
+    max_distance_between_escape_stairs: {value: 35.0, unit: m, doc: P1, pdf_page: 185, clause: "2/2/2/5", verified: true, notes: "also check Egyptian fire code"}
+    escape_stair_min_width:       {value: 1.10, unit: m, doc: P1, pdf_page: 185, clause: "2/2/2/5", verified: true}
+    escape_stair_landing:         {value: [2.80, 1.95], unit: m, doc: P1, pdf_page: 185, clause: "2/2/2/5", verified: true, notes: "for stretcher evacuation"}
+    main_stair_clear_width:       {value: 1.30, unit: m, doc: P1, pdf_page: 184, clause: "2/2/2/5", verified: true}
+    riser_range:                  {value: [0.15, 0.17], unit: m, doc: P1, pdf_page: 184, clause: "2/2/2/5", verified: true}
+    tread_range:                  {value: [0.27, 0.30], unit: m, doc: P1, pdf_page: 184, clause: "2/2/2/5", verified: true}
+
+  medical_gases:
+    oxygen_monthly_volume_formula:
+      value: "(beds + anaesthesia points) x (10..30) m3 / month"
+      doc: P2
+      pdf_page: 153
+      clause: "2/2/7/3"
+      verified: true
+      notes: "guidance; weekly = monthly / 4 -> number of cylinders -> cylinder room area"
+    lox_tank_setbacks:            {value: {buildings: 0.30, roads: 3, gatherings: 15, parking: 3, openings: 3, timber: 15}, unit: m, doc: P2, pdf_page: 153, clause: "1/2/7/3", verified: true}
+
+# ---------------------------------------------------------------------
+# 1b) RELAXED VALUES — ONLY for upgrading EXISTING hospitals (Part 3)
+#     Use only if the user switches "Project type" to "Existing building upgrade".
+# ---------------------------------------------------------------------
+egyptian_code_existing_buildings:
+  nursing_unit:
+    bed_space_dimensions:         {value: [1.00, 2.20], unit: m, doc: P3, pdf_page: 18, verified: true}
+    single_room_min_area:         {value: 10.0, unit: m2, doc: P3, pdf_page: 18, verified: true}
+    room_min_width:               {value: 3.00, unit: m, doc: P3, pdf_page: 18, verified: true}
+    max_beds_per_ward_room:       {value: 6, unit: beds, doc: P3, pdf_page: 18, verified: true}
+    shared_room_area_per_bed:     {value: 8.0, unit: m2, doc: P3, pdf_page: 18, verified: true}
+    bed_centre_spacing_shared:    {value: 2.00, unit: m, doc: P3, pdf_page: 18, verified: true}
+  icu:
+    max_beds_per_unit:            {value: 16, unit: beds, doc: P3, pdf_page: 20, verified: true}
+    area_per_bed:                 {value: 14.0, unit: m2, doc: P3, pdf_page: 20, verified: true}
+    clear_width_per_bed:          {value: 3.5, unit: m, doc: P3, pdf_page: 20, verified: true}
+    bed_spacing:                  {value: 2.00, unit: m, doc: P3, pdf_page: 20, verified: true}
+
+# ---------------------------------------------------------------------
+# 2) PLANNING ASSUMPTIONS — not in the Egyptian code. Editable.
+#    The code leaves these to the MoH-approved functional program.
+# ---------------------------------------------------------------------
+planning_assumptions:
+  target_occupancy:               {value: 0.85, unit: ratio, source: "common planning practice (0.80-0.85)", verified: false}
+  bed_mix:                        # shares of total beds
+    general_inpatient:            {value: 0.72, verified: false}
+    icu:                          {value: 0.10, verified: false}
+    maternity_postnatal:          {value: 0.12, verified: false}
+    paediatric:                   {value: 0.06, verified: false, notes: "rooms follow nursing-unit rules"}
+  nicu_cots_per_maternity_bed:    {value: 0.25, verified: false}
+  single_room_share:              {value: 0.30, unit: ratio, verified: false, notes: "rest in 2-4 bed rooms (code max 4)"}
+  ors_per_100_beds:               {value: 4, verified: false, notes: "min 2 per code"}
+  special_or_share:               {value: 0.25, verified: false}
+  er_bays_per_100_beds:           {value: 10, verified: false}
+  er_observation_beds_per_100:    {value: 5, verified: false}
+  opd_exam_rooms_per_100_beds:    {value: 20, verified: false}
+  opd_treatment_rooms_per_100:    {value: 3, verified: false}
+  delivery_rooms_per_maternity_bed: {value: 0.15, verified: false}
+  radiology_modalities:           # rooms by bed count (rules, editable)
+    xray:        {per_beds: 100, min: 1, verified: false}
+    ultrasound:  {per_beds: 75,  min: 1, verified: false}
+    ct:          {per_beds: 200, min: 1, verified: false}
+    mri:         {per_beds: 300, min: 0, verified: false}
+    fluoroscopy: {per_beds: 300, min: 0, verified: false}
+    mammography: {per_beds: 300, min: 0, verified: false}
+  morgue_drawers_per_100_beds:    {value: 2, verified: false, notes: "code min 3"}
+  meals_per_patient_per_day:      {value: 3, verified: false}
+  staff_meals_per_bed_per_day:    {value: 1.5, verified: false}
+  # Department areas the code leaves to the functional program (net m2 per bed)
+  net_m2_per_bed:
+    laboratory:      {value: 1.5, verified: false}
+    pharmacy:        {value: 0.8, verified: false}
+    cssd:            {value: 1.0, verified: false, notes: "P2 p.153: size depends on surgical workload & beds"}
+    laundry:         {value: 1.0, verified: false}
+    stores:          {value: 2.0, verified: false}
+    administration:  {value: 2.0, verified: false}
+    medical_records: {value: 0.4, verified: false}
+    staff_facilities: {value: 2.0, verified: false}
+    lobby_public:    {value: 1.5, verified: false}
+    maintenance:     {value: 0.8, verified: false}
+  departmental_grossing_factor:   {value: 1.60, verified: false, notes: "dept internal corridors, walls AND ancillary rooms not itemised (offices, staff rooms, toilets, dept stores); calibrated so defaults give ~90 m2/bed"}
+  building_grossing_factor:       {value: 1.30, verified: false, notes: "main corridors (2.40 m code), shafts, structure"}
+  mep_plant_share_of_gfa:         {value: 0.10, verified: false}
+  floor_to_floor_typical:         {value: 4.2, unit: m, verified: false}
+  floor_to_floor_ground:          {value: 4.8, unit: m, verified: false}
+  max_building_depth_wards:       {value: 18.0, unit: m, verified: false, notes: "daylight to every patient room is mandatory (P1 p.31)"}
+  gfa_per_bed_benchmark_range:    {value: [80, 150], unit: m2/bed, source: "planning assumption for an Egyptian general hospital; international rule of thumb is up to ~230 m2/bed (2,500 ft2/bed) for large acute hospitals", verified: false}
+  parking_spaces_per_bed:         {value: 1.0, verified: false, notes: "NOT in hospital code — check local building/planning requirements"}
+  parking_area_per_space:         {value: 25.0, unit: m2, verified: false, notes: "incl. aisles"}
+  ambulance_bays_min:             {value: 2, verified: false, notes: "P1 annex 4 (pdf p.213): 1-2 ambulance bays preferred, with canopy"}
+
+# ---------------------------------------------------------------------
+# 3) COST — editable; Egyptian pounds (EGP). Update before use.
+# ---------------------------------------------------------------------
+cost:
+  currency: EGP
+  price_base_date: "2026-12"
+  construction_rate_by_zone:      # EGP per m2 GFA (structure + finishes + MEP), editable
+    clinical_high:   {value: 75000, verified: false, notes: "OR, ICU, NICU, cath, imaging, L&D"}
+    clinical_normal: {value: 55000, verified: false, notes: "wards, OPD, ER, labs"}
+    support:         {value: 40000, verified: false, notes: "kitchen, laundry, stores, admin, lobby"}
+    basement_parking: {value: 30000, verified: false}
+  reference_points:
+    - "Listing for a 300-bed private hospital in New Cairo (2026): construction ~1.3 bn EGP for 20,000 m2 (~65,000 EGP/m2); medical equipment ~3.5 bn EGP"
+    - "MoH (Oct 2024): 10 model 200-bed hospitals for 12.5 bn EGP (~6.25 bn per hospital)"
+  medical_equipment_per_bed:      {value: 8000000, unit: EGP/bed, verified: false}
+  site_works_per_m2_site:         {value: 2500, unit: EGP/m2, verified: false}
+  surface_parking_per_space:      {value: 60000, unit: EGP/space, verified: false}
+  design_supervision_fees:        {value: 0.06, unit: ratio of construction, verified: false}
+  contingency:                    {value: 0.10, unit: ratio, verified: false}
+  vat_on_construction:            {value: 0.14, unit: ratio, verified: false, notes: "check current tax rules"}
+  land_cost_per_m2:               {value: 0, unit: EGP/m2, verified: false, notes: "optional; 0 = excluded"}
+  annual_escalation:              {value: 0.15, unit: ratio, verified: false, notes: "for future start year"}
