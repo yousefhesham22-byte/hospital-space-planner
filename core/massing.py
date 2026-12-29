@@ -22,6 +22,9 @@ from .stacking import StackResult, stack_departments
 C = "egyptian_code."
 A = "planning_assumptions."
 
+#: A footprint that would need more storeys than this is treated as too small (stops runaway stacking).
+MAX_TRIAL_LEVELS = 200
+
 
 # ---------------------------------------------------------------------------
 # Site & height limits
@@ -316,6 +319,8 @@ def _try_footprint(fp: float, inputs: Inputs, std: Standards, settings: Settings
             return None
         gfa = (sum_gross + cores.per_floor_area * levels) * bgf / (1.0 - share)
         mep = mep_department(share * gfa / bgf, std)
+        if (sum_gross + mep.gross_area) / cap > MAX_TRIAL_LEVELS:  # cores leave almost no usable floor
+            return None
         stack = stack_departments(depts + [mep], cap, set(settings.basement_departments), single_storey=(n_max == 1))
         ba, ou = _levels_info(stack, {**by_key, "mep_plant": mep})
         trial = _Trial(cores, cap, gfa, mep, stack, plate)

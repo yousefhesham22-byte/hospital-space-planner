@@ -140,10 +140,11 @@ def _compute(inputs_json: str, settings_json: str) -> tuple[Optional[Result], Va
 
 
 def result() -> tuple[Optional[Result], ValidationReport]:
-    """Result of the committed project (never raises)."""
+    """Result of the committed project (never raises); None when the inputs cannot work."""
     ss = st.session_state
     try:
-        return _compute(json.dumps(ss.inputs, sort_keys=True, default=str), settings().model_dump_json())
+        res, rep = _compute(json.dumps(ss.inputs, sort_keys=True, default=str), settings().model_dump_json())
+        return (None if rep.errors else res), rep
     except Exception as exc:  # never show a raw traceback
         rep = ValidationReport()
         rep.messages.append(ValidationMessage(level="error", code="internal", message="The calculation failed.",
@@ -254,7 +255,7 @@ def sidebar(res: Optional[Result], rep: ValidationReport) -> None:
         if draft != ss.inputs or s_draft.model_dump() != ss.settings:
             st.caption(":material/edit: Changes not calculated yet — press Calculate.")
         st.divider()
-        status_badge(res.status if res else "Invalid inputs")
+        status_badge(res.status if res else "Not feasible" if rep.suggestions else "Invalid inputs")
         if res:
             m = res.massing
             st.caption(f"{res.beds.total_beds} beds · GFA {m.gfa:,.0f} m² · {m.floors_above} floors"

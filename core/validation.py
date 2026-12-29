@@ -233,7 +233,7 @@ def suggestions(raw_inputs: Inputs, settings: Settings, is_feasible: Callable[[I
                                               fix="Find a larger site."))
     # minimum height for current land and coverage
     h_ok = None
-    if m.fits_ground or settings.use_basement:
+    if m.fits_ground or settings.use_basement or m.max_floors <= 1:
         for floors in range(max(m.max_floors, 1) + 1, 61):
             h = building_height(floors, std)
             trial = raw_inputs.model_copy(update={"height_limit_m": math.ceil(h * 10) / 10})
